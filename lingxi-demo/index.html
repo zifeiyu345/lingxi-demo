@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵犀猫 (Project Lingxi) - 移动端演示</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; background-color: #fdfbf7; color: #44403c; }
+        html { scroll-behavior: smooth; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin: 0 auto; height: 300px; }
+        .ai-gradient-text { background: linear-gradient(135deg, #0052d9 0%, #fb7185 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .ai-input:focus { outline: none; border-color: #0052d9; box-shadow: 0 0 0 3px rgba(0, 82, 217, 0.1); }
+        .markdown-body h3 { font-size: 1.1em; font-weight: bold; margin-top: 1em; color: #44403c; }
+        .markdown-body p { margin-bottom: 0.8em; line-height: 1.6; }
+        .markdown-body strong { color: #0052d9; }
+        /* Mobile Optimization */
+        @media (max-width: 640px) {
+            h1 { font-size: 1.8rem; }
+            section { padding: 1.5rem 1rem; }
+        }
+    </style>
+</head>
+<body class="text-stone-800">
+
+    <!-- Simple Nav -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm h-14 flex items-center px-4 justify-between">
+        <div class="flex items-center">
+            <span class="text-xl mr-2">🐱</span>
+            <span class="font-bold text-lg tracking-tight text-stone-800">灵犀猫</span>
+        </div>
+        <div class="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
+            ● 在线演示版
+        </div>
+    </nav>
+
+    <main class="max-w-md mx-auto px-4 py-8 space-y-12">
+
+        <!-- Hero -->
+        <div class="text-center">
+            <h1 class="text-3xl font-bold text-stone-900 mb-4 leading-tight">
+                基于抖音生态的 <br/>
+                <span class="text-rose-500">AIGC 沉浸式社交</span>
+            </h1>
+            <p class="text-sm text-stone-600">
+                向刘董汇报：以下是手机端核心功能实时演示。
+                <br/>已接入 <span class="font-bold text-blue-600">腾讯混元大模型</span>。
+            </p>
+        </div>
+
+        <!-- AI LAB -->
+        <section class="bg-gradient-to-br from-blue-50 to-rose-50 rounded-2xl p-6 border border-white shadow-lg">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold mb-2 ai-gradient-text">✨ 灵犀 AI 实验室</h2>
+                <p class="text-xs text-stone-500">点击下方按钮，实时生成个性化内容</p>
+            </div>
+
+            <!-- Demo 1: Persona -->
+            <div class="bg-white/90 backdrop-blur rounded-xl p-5 shadow-sm mb-6">
+                <h3 class="font-bold text-stone-800 mb-3 flex items-center text-sm">
+                    <span class="bg-blue-100 text-blue-600 w-6 h-6 rounded flex items-center justify-center mr-2 text-xs">01</span>
+                    捏猫：灵魂注入
+                </h3>
+                <div class="space-y-3">
+                    <input type="text" id="personaInput" placeholder="输入关键词 (如: 躺平的打工人)" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 ai-input bg-white" value="懒惰但毒舌的打工人">
+                    <button onclick="generatePersona()" id="btnPersona" class="w-full py-2.5 bg-gradient-to-r from-blue-500 to-rose-500 text-white text-sm rounded-lg font-medium shadow-md active:scale-95 transition-transform">
+                        ✨ 生成猫咪人格
+                    </button>
+                </div>
+                <div id="personaResult" class="mt-4 hidden p-3 bg-blue-50 rounded-lg border border-blue-100">
+                    <div id="personaContent" class="markdown-body text-xs text-stone-700"></div>
+                </div>
+            </div>
+
+            <!-- Demo 2: Diary -->
+            <div class="bg-white/90 backdrop-blur rounded-xl p-5 shadow-sm">
+                <h3 class="font-bold text-stone-800 mb-3 flex items-center text-sm">
+                    <span class="bg-rose-100 text-rose-600 w-6 h-6 rounded flex items-center justify-center mr-2 text-xs">02</span>
+                    日记：AIGC 叙事
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex gap-2">
+                        <select id="diaryLocation" class="w-1/2 px-2 py-2 text-xs rounded-lg border border-stone-200 ai-input bg-white">
+                            <option value="居酒屋">深夜居酒屋</option>
+                            <option value="公园">雨后公园</option>
+                            <option value="书店">老旧书店</option>
+                        </select>
+                        <input type="text" id="diaryMood" class="w-1/2 px-2 py-2 text-xs rounded-lg border border-stone-200 ai-input bg-white" value="有点emo">
+                    </div>
+                    <button onclick="generateDiary()" id="btnDiary" class="w-full py-2.5 bg-gradient-to-r from-rose-500 to-amber-500 text-white text-sm rounded-lg font-medium shadow-md active:scale-95 transition-transform">
+                        ✨ 生成旅行日记
+                    </button>
+                </div>
+                <div id="diaryResult" class="mt-4 hidden p-3 bg-rose-50 rounded-lg border border-rose-100">
+                    <div id="diaryContent" class="markdown-body text-xs text-stone-700 italic"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="text-center pb-8">
+            <p class="text-xs text-stone-400">Project Lingxi Demo &copy; 2026</p>
+        </section>
+
+    </main>
+
+    <script>
+        // Calls the Vercel Serverless Function (/api/chat)
+        async function callCloudAPI(prompt, resultElementId, loadingBtnId) {
+            const resultDiv = document.getElementById(resultElementId);
+            const btn = document.getElementById(loadingBtnId);
+            const resultContainer = resultDiv.parentElement;
+            const originalBtnText = btn.innerText;
+
+            btn.disabled = true;
+            btn.innerText = "⏳ 正在生成...";
+            resultContainer.classList.remove('hidden');
+            resultDiv.innerHTML = '<span class="animate-pulse text-blue-600">云端大脑思考中...</span>';
+
+            try {
+                // Request to OUR OWN backend, not Tencent directly
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                if (!response.ok) {
+                    const err = await response.text(); // Get text error for debugging
+                    throw new Error(`Cloud Error: ${response.status} - ${err}`);
+                }
+
+                const data = await response.json();
+                
+                // Handle Vercel function error response
+                if (data.error) throw new Error(data.error);
+
+                const text = data.choices[0].message.content;
+                resultDiv.innerHTML = marked.parse(text);
+
+            } catch (error) {
+                console.error("API Error:", error);
+                resultDiv.innerHTML = `<span class="text-red-500 font-bold">生成失败:</span> <span class="text-red-400">${error.message}</span>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = originalBtnText;
+            }
+        }
+
+        function generatePersona() {
+            const input = document.getElementById('personaInput').value;
+            const prompt = `你是一个虚拟猫咪生成器。请根据用户输入的关键词：“${input}”，生成一只独特的猫咪人格。请用 Markdown 格式输出：名字、品种、MBTI、性格关键词、猫生格言、自我介绍。`;
+            callCloudAPI(prompt, 'personaContent', 'btnPersona');
+        }
+
+        function generateDiary() {
+            const location = document.getElementById('diaryLocation').value;
+            const mood = document.getElementById('diaryMood').value;
+            const prompt = `你是一只正在旅行的灵犀猫。地点：“${location}”，当前状态：“${mood}”。写一篇100字左右的治愈系日记。`;
+            callCloudAPI(prompt, 'diaryContent', 'btnDiary');
+        }
+    </script>
+</body>
+</html>
